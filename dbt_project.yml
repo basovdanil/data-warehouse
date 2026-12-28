@@ -1,0 +1,11 @@
+name: retail_dw
+version: '1.0.0'
+profile: retail_dw
+models:
+  retail_dw:
+    staging:
+      +materialized: view
+    core:
+      +materialized: table
+    marts:
+      +materialized: table

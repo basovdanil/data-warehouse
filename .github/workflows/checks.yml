@@ -1,0 +1,19 @@
+name: Warehouse integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose build pipeline
+      - name: Initial load and revision
+        run: docker compose run --rm pipeline
+      - name: Replay against the same volume
+        run: docker compose run --rm pipeline
+      - name: Review results
+        run: docker compose exec -T db psql -v ON_ERROR_STOP=1 -U warehouse -d retail < analyses/review.sql
+      - if: always()
+        run: docker compose down -v

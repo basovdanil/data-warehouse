@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!*.py
+!profiles.yml
+!dbt_project.yml
+!samples/
+!samples/**
+!models/
+!models/**
+!tests/
+!tests/**
+!analyses/
+!analyses/**
+!macros/
+!macros/**
+

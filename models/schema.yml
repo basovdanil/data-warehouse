@@ -1,0 +1,63 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: lines
+      - name: stores
+      - name: products
+models:
+  - name: stg_lines
+    description: Latest accepted version of each synthetic receipt line.
+    columns:
+      - name: line_id
+        tests: [unique, not_null]
+  - name: dim_store
+    columns:
+      - name: store_id
+        tests: [unique, not_null]
+      - name: store_name
+        tests: [unique, not_null]
+  - name: dim_product
+    columns:
+      - name: sku
+        tests: [unique, not_null]
+      - name: category
+        tests: [not_null]
+  - name: dim_date
+    columns:
+      - name: sold_on
+        tests: [unique, not_null]
+  - name: fct_sales
+    description: One current line per receipt position. All amounts in RUB.
+    columns:
+      - name: line_id
+        tests: [unique, not_null]
+      - name: store_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_store')
+              field: store_id
+      - name: sku
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: sku
+      - name: sold_on
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: sold_on
+  - name: mart_store_month
+    description: Monthly store P&L through gross profit, distinct receipts and average ticket.
+    columns:
+      - name: avg_ticket
+        tests: [not_null]
+  - name: mart_category_month
+    description: Category contribution to each month across all stores.
+    columns:
+      - name: revenue_share_pct
+        tests: [not_null]
